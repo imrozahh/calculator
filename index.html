@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalkulator</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f9fa;
+    }
+
+    .calc-display {
+      font-size: 2rem;
+      min-height: 72px;
+      background: #e9ecef;
+      border-radius: 0.5rem;
+      word-wrap: break-word;
+      text-align: right;
+      padding: 1rem;
+      letter-spacing: 0.03em;
+    }
+
+    .calc-button {
+      min-width: 64px;
+      min-height: 56px;
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h1 class="card-title text-center mb-4">Kalkulator</h1>
+            <div id="display" class="form-control calc-display mb-3">0</div>
+            <div class="row g-2">
+              <div class="col-3"><button type="button" class="btn btn-secondary w-100 calc-button" data-action="clear">C</button></div>
+              <div class="col-3"><button type="button" class="btn btn-secondary w-100 calc-button" data-action="plusminus">±</button></div>
+              <div class="col-3"><button type="button" class="btn btn-secondary w-100 calc-button" data-action="percent">%</button></div>
+              <div class="col-3"><button type="button" class="btn btn-warning w-100 calc-button" data-value="/">÷</button></div>
+
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="7">7</button></div>
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="8">8</button></div>
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="9">9</button></div>
+              <div class="col-3"><button type="button" class="btn btn-warning w-100 calc-button" data-value="*">×</button></div>
+
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="4">4</button></div>
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="5">5</button></div>
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="6">6</button></div>
+              <div class="col-3"><button type="button" class="btn btn-warning w-100 calc-button" data-value="-">−</button></div>
+
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="1">1</button></div>
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="2">2</button></div>
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value="3">3</button></div>
+              <div class="col-3"><button type="button" class="btn btn-warning w-100 calc-button" data-value="+">+</button></div>
+
+              <div class="col-6"><button type="button" class="btn btn-light w-100 calc-button" data-value="0">0</button></div>
+              <div class="col-3"><button type="button" class="btn btn-light w-100 calc-button" data-value=".">.</button></div>
+              <div class="col-3"><button type="button" class="btn btn-success w-100 calc-button" data-action="equals">=</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/bootstrap.bundle.min.js"></script>
+  <script>
+    const display = document.getElementById('display');
+    let expression = '';
+
+    const updateDisplay = () => {
+      display.textContent = expression || '0';
+    };
+
+    const clearDisplay = () => {
+      expression = '';
+      updateDisplay();
+    };
+
+    const toggleSign = () => {
+      if (!expression) return;
+      if (expression.startsWith('-')) {
+        expression = expression.slice(1);
+      } else {
+        expression = '-' + expression;
+      }
+      updateDisplay();
+    };
+
+    const applyPercent = () => {
+      if (!expression) return;
+      try {
+        expression = String(eval(expression + ' / 100'));
+      } catch {
+        expression = 'Error';
+      }
+      updateDisplay();
+    };
+
+    const calculateResult = () => {
+      if (!expression) return;
+      try {
+        expression = String(eval(expression));
+      } catch {
+        expression = 'Error';
+      }
+      updateDisplay();
+    };
+
+    const appendValue = (value) => {
+      if (expression === 'Error') {
+        expression = '';
+      }
+      if (value === '.' && expression.slice(-1) === '.') {
+        return;
+      }
+      expression += value;
+      updateDisplay();
+    };
+
+    document.querySelectorAll('.calc-button').forEach((button) => {
+      button.addEventListener('click', () => {
+        const action = button.dataset.action;
+        const value = button.dataset.value;
+
+        if (action === 'clear') {
+          clearDisplay();
+          return;
+        }
+
+        if (action === 'plusminus') {
+          toggleSign();
+          return;
+        }
+
+        if (action === 'percent') {
+          applyPercent();
+          return;
+        }
+
+        if (action === 'equals') {
+          calculateResult();
+          return;
+        }
+
+        if (value) {
+          appendValue(value);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
